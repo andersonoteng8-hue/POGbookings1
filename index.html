@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="POG Live Band Management System" />
+    <title>POG Live Band — Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Loading screen -->
+    <div id="loader" class="loader">
+      <div class="loader-ring"></div>
+      <div class="loader-text">POG LIVE BAND</div>
+    </div>
+
+    <!-- Login / Setup screen -->
+    <section id="auth-screen" class="auth-screen hidden">
+      <div class="auth-bg"></div>
+      <div class="auth-card glass">
+        <div class="auth-logo">
+          <span class="logo-mark">POG</span>
+          <span class="logo-text">LIVE BAND</span>
+        </div>
+        <p class="auth-tagline">Private Management System</p>
+
+        <form id="auth-form" class="auth-form">
+          <div id="auth-role-wrap" class="field hidden">
+            <label for="auth-role">Sign in as</label>
+            <select id="auth-role">
+              <option value="owner">Owner</option>
+              <option value="secretary">Secretary</option>
+            </select>
+          </div>
+          <div id="auth-confirm-wrap" class="field hidden">
+            <label for="auth-confirm">Confirm master password</label>
+            <input type="password" id="auth-confirm" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="auth-pass" id="auth-pass-label">Master password</label>
+            <input type="password" id="auth-pass" autocomplete="current-password" required />
+          </div>
+          <div id="auth-hint" class="auth-hint"></div>
+          <button type="submit" class="btn btn-gold btn-block" id="auth-submit">Continue</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- App shell -->
+    <div id="app" class="app hidden">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+          <span class="logo-mark">POG</span>
+          <span class="logo-text">LIVE BAND</span>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></button>
+          <button class="nav-item" data-view="bookings"><i class="fa-solid fa-calendar-check"></i><span>Bookings</span></button>
+          <button class="nav-item" data-view="expenses"><i class="fa-solid fa-receipt"></i><span>Expenses</span></button>
+          <button class="nav-item" data-view="equipment"><i class="fa-solid fa-guitar"></i><span>Equipment</span></button>
+          <button class="nav-item" data-view="analytics"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></button>
+          <button class="nav-item" data-view="reports"><i class="fa-solid fa-file-export"></i><span>Reports</span></button>
+          <button class="nav-item" data-view="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+        </nav>
+        <button class="nav-item logout" id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn" id="menu-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+          <h1 class="topbar-title" id="view-title">Dashboard</h1>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+            <button class="btn btn-gold btn-sm" id="new-booking-btn"><i class="fa-solid fa-plus"></i> New Booking</button>
+          </div>
+        </header>
+
+        <div class="view-container" id="view-container">
+
+          <!-- DASHBOARD -->
+          <section class="view active" id="view-dashboard">
+            <div class="band-strip" id="band-strip"></div>
+            <div class="stat-grid" id="stat-grid"></div>
+            <div class="dashboard-row">
+              <div class="card glass">
+                <div class="card-head"><h3>Revenue vs Expenses</h3></div>
+                <div class="chart-box"><canvas id="chart-revenue" height="220"></canvas></div>
+              </div>
+              <div class="card glass">
+                <div class="card-head"><h3>Upcoming Events</h3></div>
+                <div id="upcoming-list" class="mini-list"></div>
+              </div>
+            </div>
+          <details class="card">
+<summary>Update money figures</summary>
+<h4>Overall totals</h4>
+<form id="manual-finance-form" class="form-grid">
+                <label>Total Revenue<input type="number" id="manual-revenue" min="0" step="0.01" /></label>
+                <label>Advance Payments<input type="number" id="manual-advance" min="0" step="0.01" /></label>
+                <label>Outstanding Balance<input type="number" id="manual-balance" min="0" step="0.01" /></label>
+                <label>Total Expenses<input type="number" id="manual-expenses" min="0" step="0.01" /></label>
+                <button type="submit" class="btn btn-gold">Save Summary</button>
+              </form>
+<h4>Monthly figures</h4>
+<form id="manual-month-form" class="form-grid">
+                <label>Month<input type="month" id="manual-month" required /></label>
+                <label>Revenue<input type="number" id="manual-month-revenue" min="0" step="0.01" /></label>
+                <label>Expenses<input type="number" id="manual-month-expenses" min="0" step="0.01" /></label>
+                <button type="submit" class="btn btn-gold">Save Month</button>
+              </form>
+</details>
+
+          </section>
+
+          <!-- BOOKINGS -->
+          <section class="view" id="view-bookings">
+            <div class="card glass">
+              <div class="toolbar">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="search" id="search-input" placeholder="Search customer, phone, receipt, program…" />
+                </div>
+                <div class="filters" id="filter-bar">
+                  <select id="filter-status"><option value="">All status</option><option>Upcoming</option><option>Completed</option><option>Cancelled</option></select>
+                  <select id="filter-month"><option value="">All months</option></select>
+                  <select id="filter-year"><option value="">All years</option></select>
+                  <select id="filter-location"><option value="">All locations</option></select>
+                  <select id="filter-service"><option value="">All services</option><option>Live Band</option><option>LED Screen</option><option>Both</option></select>
+                </div>
+                <div class="toolbar-actions">
+                  <button class="btn btn-outline btn-sm" id="bookings-export-pdf"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+                  <button class="btn btn-outline btn-sm" id="bookings-export-excel"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="bookings-table">
+                  <thead><tr><th>Receipt</th><th>Customer</th><th>Program</th><th>Service</th><th>Dates</th><th>Location</th><th>Total</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- EXPENSES -->
+          <section class="view" id="view-expenses">
+            <div class="card glass">
+              <div class="card-head"><h3>Expense Management</h3><span class="badge" id="expense-total">0</span></div>
+              <div class="expense-form" id="expense-form">
+                <input type="text" id="exp-name" placeholder="Expense name" />
+                <input type="text" id="exp-desc" placeholder="Description" />
+                <input type="number" id="exp-amount" placeholder="Amount" min="0" step="0.01" />
+                <input type="date" id="exp-date" />
+                <button class="btn btn-gold" id="add-expense-btn"><i class="fa-solid fa-plus"></i> Add</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="expenses-table">
+                  <thead><tr><th>Name</th><th>Description</th><th>Amount</th><th>Date</th><th>Actions</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- EQUIPMENT -->
+          <section class="view" id="view-equipment">
+            <div class="equip-stats" id="equip-stats"></div>
+            <div class="card glass">
+              <div class="card-head"><h3>Equipment Inventory</h3><button class="btn btn-gold btn-sm" id="add-equip-btn"><i class="fa-solid fa-plus"></i> Add Equipment</button></div>
+              <div class="equip-grid" id="equip-grid"></div>
+            </div>
+          </section>
+
+          <!-- ANALYTICS -->
+          <section class="view" id="view-analytics">
+            <div class="analytics-grid">
+              <div class="card glass"><div class="card-head"><h3>Monthly Bookings</h3></div><div class="chart-box"><canvas id="chart-monthly" height="200"></canvas></div></div>
+              <div class="card glass"><div class="card-head"><h3>Revenue Trend</h3></div><div class="chart-box"><canvas id="chart-rev-trend" height="200"></canvas></div></div>
+              <div class="card glass"><div class="card-head"><h3>Expense Breakdown</h3></div><div class="chart-box"><canvas id="chart-expense" height="200"></canvas></div></div>
+              <div class="card glass"><div class="card-head"><h3>Outstanding Balances</h3></div><div class="chart-box"><canvas id="chart-balance" height="200"></canvas></div></div>
+              <div class="card glass"><div class="card-head"><h3>Equipment Usage</h3></div><div class="chart-box"><canvas id="chart-equip" height="200"></canvas></div></div>
+              <div class="card glass"><div class="card-head"><h3>Weekly Bookings</h3></div><div class="chart-box"><canvas id="chart-weekly" height="200"></canvas></div></div>
+            </div>
+          </section>
+
+          <!-- REPORTS -->
+          <section class="view" id="view-reports">
+            <div class="report-grid">
+              <button class="report-card glass" data-export="pdf-summary"><i class="fa-solid fa-file-pdf"></i><span>Booking Summary (PDF)</span></button>
+              <button class="report-card glass" data-export="pdf-finance"><i class="fa-solid fa-coins"></i><span>Financial Summary (PDF)</span></button>
+              <button class="report-card glass" data-export="pdf-expense"><i class="fa-solid fa-receipt"></i><span>Expense Report (PDF)</span></button>
+              <button class="report-card glass" data-export="pdf-equip"><i class="fa-solid fa-guitar"></i><span>Equipment Report (PDF)</span></button>
+              <button class="report-card glass" data-export="pdf-revenue"><i class="fa-solid fa-chart-line"></i><span>Revenue Report (PDF)</span></button>
+              <button class="report-card glass gold" data-export="excel-all"><i class="fa-solid fa-file-excel"></i><span>Export All to Excel</span></button>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section class="view" id="view-settings">
+            <div class="card glass settings-card">
+              <div class="card-head"><h3>Settings</h3></div>
+              <div class="settings-section">
+                <h4>Company</h4>
+                <label>Company name<input type="text" id="set-company" /></label>
+                <label>Logo text<input type="text" id="set-logo" /></label>
+                <label>Phone (WhatsApp)<input type="text" id="set-phone" /></label>
+                <label>Email<input type="text" id="set-email" /></label>
+                <label>Footer text<input type="text" id="set-footer" /></label>
+              </div>
+              <div class="settings-section">
+                <h4>Notifications</h4>
+                <label class="switch"><input type="checkbox" id="set-wa" checked /><span>Send WhatsApp on save</span></label>
+              </div>
+              <div class="settings-section">
+                <h4>Security</h4>
+                <button class="btn btn-outline" id="change-pass-btn"><i class="fa-solid fa-key"></i> Change master password</button>
+                <label class="switch"><input type="checkbox" id="set-timeout" checked /><span>Session timeout (15 min inactivity)</span></label>
+              </div>
+              <div class="settings-section">
+                <h4>Data</h4>
+                <button class="btn btn-outline" id="backup-btn"><i class="fa-solid fa-download"></i> Backup (JSON)</button>
+                <button class="btn btn-outline" id="restore-btn"><i class="fa-solid fa-upload"></i> Restore (JSON)</button>
+                <input type="file" id="restore-file" accept="application/json" hidden />
+              </div>
+              <button class="btn btn-gold" id="save-settings-btn"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Booking modal -->
+    <div class="modal-overlay hidden" id="booking-modal">
+      <div class="modal glass">
+        <div class="modal-head">
+          <h3 id="booking-modal-title">New Booking</h3>
+          <button class="icon-btn" id="booking-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="booking-form" class="modal-body">
+          <input type="hidden" id="bk-id" />
+          <div class="form-grid">
+            <label>Customer Name<input type="text" id="bk-customer" required /></label>
+            <label>Phone Number<input type="tel" id="bk-phone" required /></label>
+            <label>Email Address<input type="email" id="bk-email" /></label>
+            <label>Program Name<input type="text" id="bk-program" required /></label>
+            <label>Program Type<input type="text" id="bk-type" placeholder="e.g. Wedding, Corporate, Playschool Graduation" required /></label>
+            <label>Service Type<select id="bk-service"><option>Live Band</option><option>LED Screen</option><option>Both</option></select></label>
+            <label>Location<input type="text" id="bk-location" required /></label>
+            <label>Venue<input type="text" id="bk-venue" /></label>
+            <label>Total Payment<input type="number" id="bk-total" min="0" step="0.01" required /></label>
+            <label>Advance Payment<input type="number" id="bk-advance" min="0" step="0.01" required /></label>
+            <label>Balance<input type="number" id="bk-balance" min="0" step="0.01" required /></label>
+          </div>
+
+          <div class="dates-section">
+            <h4>Booking Dates</h4>
+            <div class="date-controls">
+              <input type="date" id="bk-date-input" />
+              <button type="button" class="btn btn-outline btn-sm" id="add-date-btn"><i class="fa-solid fa-plus"></i> Add date</button>
+              <button type="button" class="btn btn-outline btn-sm" id="add-week-btn"><i class="fa-solid fa-calendar-week"></i> Add week</button>
+              <button type="button" class="btn btn-outline btn-sm" id="clear-dates-btn"><i class="fa-solid fa-eraser"></i> Clear</button>
+            </div>
+            <div class="date-chips" id="date-chips"></div>
+            <p class="date-count">Booking days: <strong id="date-count">0</strong></p>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="booking-cancel">Cancel</button>
+            <button type="submit" class="btn btn-gold" id="booking-save"><i class="fa-solid fa-floppy-disk"></i> Save Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Receipt modal -->
+    <div class="modal-overlay hidden" id="receipt-modal">
+      <div class="modal glass receipt-modal">
+        <div class="modal-head">
+          <h3>Receipt</h3>
+          <button class="icon-btn" id="receipt-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="receipt-body"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="receipt-print"><i class="fa-solid fa-print"></i> Print</button>
+          <button class="btn btn-gold" id="receipt-pdf"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generic confirm modal -->
+    <div class="modal-overlay hidden" id="confirm-modal">
+      <div class="modal glass confirm-modal">
+        <div class="modal-body"><p id="confirm-msg"></p></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="confirm-no">Cancel</button>
+          <button class="btn btn-gold" id="confirm-yes">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
